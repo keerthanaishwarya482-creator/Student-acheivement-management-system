@@ -1,0 +1,287 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Achievements | Student Achievement Management System</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #172033;
+        }
+
+        .header {
+            background: #101b33;
+            color: white;
+            padding: 22px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .header a {
+            color: white;
+            text-decoration: none;
+            margin-left: 18px;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .intro {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .intro h1 {
+            margin: 0 0 10px;
+            font-size: 32px;
+            letter-spacing: -1px;
+        }
+
+        .intro p {
+            margin: 0;
+            color: #64748b;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 10px;
+            background: #0f766e;
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #e5eaf2;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(20, 35, 70, 0.04);
+        }
+
+        .panel-heading {
+            padding: 22px 24px;
+            border-bottom: 1px solid #e9edf4;
+        }
+
+        .panel-heading h2 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 760px;
+        }
+
+        th, td {
+            padding: 16px 20px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 14px;
+        }
+
+        th {
+            color: #64748b;
+            background: #f8fafc;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        tr:hover td {
+            background: #fbfdff;
+        }
+
+        .category {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #e6f5f3;
+            color: #0f766e;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .edit {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .delete {
+            border: none;
+            background: transparent;
+            color: #dc2626;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .empty {
+            padding: 50px 20px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        .empty h3 {
+            color: #172033;
+            margin-bottom: 10px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #94a3b8;
+            padding: 30px 15px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                padding: 20px;
+            }
+
+            .header a {
+                margin-left: 0;
+                margin-right: 14px;
+            }
+
+            .intro h1 {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="brand">Achievement Portal</div>
+
+    <nav>
+        <a href="/">Overview</a>
+        <a href="/achievements">Achievements</a>
+        <a href="/add">Add Achievement</a>
+        <a href="/search">Search</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="intro">
+        <div>
+            <h1>Achievement Records</h1>
+            <p>Manage and review student achievements in one place.</p>
+        </div>
+
+        <a class="button" href="/add">+ Add Achievement</a>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>All Records ({{ achievements|length }})</h2>
+        </div>
+
+        {% if achievements %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Student</th>
+                        <th>Achievement</th>
+                        <th>Category</th>
+                        <th>Year</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for achievement in achievements %}
+                    <tr>
+                        <td>{{ achievement.achievement_id }}</td>
+                        <td>{{ achievement.student_name }}</td>
+                        <td>{{ achievement.achievement_name }}</td>
+                        <td>
+                            <span class="category">
+                                {{ achievement.category }}
+                            </span>
+                        </td>
+                        <td>{{ achievement.achievement_year }}</td>
+                        <td>
+                            <div class="actions">
+                                <a class="edit"
+                                   href="/edit/{{ achievement.achievement_id }}">
+                                    Edit
+                                </a>
+
+                                <form method="POST"
+                                      action="/delete/{{ achievement.achievement_id }}"
+                                      onsubmit="return confirm('Delete this achievement record?');">
+                                    <button class="delete" type="submit">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+        <div class="empty">
+            <h3>No achievement records yet</h3>
+            <p>Add your first student achievement to get started.</p>
+            <a class="button" href="/add">Add Achievement</a>
+        </div>
+        {% endif %}
+    </section>
+
+</main>
+
+<footer class="footer">
+    Student Achievement Management System
+</footer>
+
+</body>
+</html>
