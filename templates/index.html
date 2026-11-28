@@ -759,11 +759,26 @@
         <div class="nav-label">MAIN MENU</div>
 
         <nav>
-            <a class="nav-link active" href="/">▦ Dashboard</a>
-            <a class="nav-link" href="{{ url_for('achievements_page') }}">🏅 Achievements</a>
-            <a class="nav-link" href="{{ url_for('add') }}">＋ Add Achievement</a>
-            <a class="nav-link" href="#insights">📊 Insights</a>
-        </nav>
+    <a class="nav-link" href="{{ url_for('index') }}">
+        ▦ Dashboard
+    </a>
+
+    <a class="nav-link" href="{{ url_for('achievements_page') }}">
+        🏅 Achievements
+    </a>
+
+    <a class="nav-link" href="{{ url_for('add') }}">
+        ＋ Add Achievement
+    </a>
+
+    <a class="nav-link" href="{{ url_for('search') }}">
+        🔎 Search
+    </a>
+
+    <a class="nav-link" href="{{ url_for('export_achievements') }}">
+        📥 Export Records
+    </a>
+</nav>
 
         <div class="sidebar-note">
             <strong>✨ Celebrate Success</strong>
