@@ -470,7 +470,52 @@ def delete(id):
 
     return redirect(url_for("index"))
 
+ # --------------------------------------------------
+# EXPORT ACHIEVEMENTS AS CSV
+# --------------------------------------------------
 
+@app.route("/export")
+def export_achievements():
+    achievements = fetch_all("""
+        SELECT achievement_id,
+               student_name,
+               achievement_name,
+               category,
+               achievement_year
+        FROM achievements
+        ORDER BY achievement_id DESC
+    """)
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+
+    writer.writerow([
+        "Achievement ID",
+        "Student Name",
+        "Achievement",
+        "Category",
+        "Year"
+    ])
+
+    for achievement in achievements:
+        writer.writerow([
+            achievement["achievement_id"],
+            achievement["student_name"],
+            achievement["achievement_name"],
+            achievement["category"],
+            achievement["achievement_year"]
+        ])
+
+    response = app.response_class(
+        output.getvalue(),
+        mimetype="text/csv"
+    )
+
+    response.headers["Content-Disposition"] = (
+        "attachment; filename=student_achievements.csv"
+    )
+
+    return response
 # --------------------------------------------------
 # AI CHATBOT API
 # --------------------------------------------------
