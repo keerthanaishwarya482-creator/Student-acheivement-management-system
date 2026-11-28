@@ -4,55 +4,83 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Search Results | Achievement Hub</title>
+    <title>Search Achievements | Achievement Hub</title>
 
     <style>
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
 
         body {
             margin: 0;
             font-family: "Segoe UI", Arial, sans-serif;
-            background: #f4f7fb;
-            color: #1e293b;
+            background: #f5f7fc;
+            color: #172033;
         }
 
         .header {
-            background: #14213d;
+            background: #111827;
             color: white;
-            padding: 20px 7%;
+            padding: 20px 6%;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 15px;
+            flex-wrap: wrap;
+            gap: 18px;
         }
 
         .brand {
             font-size: 20px;
-            font-weight: 700;
+            font-weight: 800;
         }
 
-        .brand span { color: #25c6ad; }
+        .brand span {
+            color: #818cf8;
+        }
 
-        .header a {
-            color: white;
+        nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: #cbd5e1;
             text-decoration: none;
+            padding: 10px 14px;
+            border-radius: 9px;
             font-size: 14px;
         }
 
+        nav a:hover,
+        nav a.active {
+            background: #3730a3;
+            color: white;
+        }
+
         .container {
-            max-width: 1150px;
-            margin: 40px auto;
-            padding: 0 20px;
+            max-width: 1200px;
+            margin: 42px auto;
+            padding: 0 22px;
+        }
+
+        .eyebrow {
+            color: #6366f1;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
         }
 
         .page-heading {
-            margin-bottom: 25px;
+            margin-bottom: 28px;
         }
 
         .page-heading h1 {
-            margin: 0 0 8px;
-            color: #14213d;
-            font-size: 30px;
+            margin: 0 0 10px;
+            font-size: 34px;
+            letter-spacing: -1px;
+            color: #111827;
         }
 
         .page-heading p {
@@ -63,10 +91,10 @@
 
         .card {
             background: white;
-            border: 1px solid #e5eaf2;
-            border-radius: 18px;
-            padding: 25px;
-            box-shadow: 0 8px 30px rgba(20, 33, 61, .04);
+            border: 1px solid #e5eaf3;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 12px 35px rgba(15, 23, 42, 0.05);
         }
 
         .search-form {
@@ -79,39 +107,50 @@
             flex: 1;
             min-width: 0;
             padding: 14px 16px;
-            border: 1px solid #dbe2ed;
-            border-radius: 10px;
+            border: 1px solid #dbe2ee;
+            border-radius: 11px;
             font: inherit;
             outline: none;
         }
 
         input:focus {
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
         }
 
         .button {
             display: inline-block;
             padding: 13px 19px;
             border: 0;
-            border-radius: 10px;
-            background: #0f9d8a;
+            border-radius: 11px;
+            background: #4f46e5;
             color: white;
             font-size: 14px;
             font-weight: 700;
             text-decoration: none;
             cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .button:hover {
+            background: #3730a3;
+            transform: translateY(-1px);
         }
 
         .button.secondary {
-            background: #e8eef8;
-            color: #14213d;
+            background: #eef2f7;
+            color: #334155;
+        }
+
+        .button.secondary:hover {
+            background: #e2e8f0;
         }
 
         .result-info {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
             gap: 12px;
             margin-bottom: 18px;
             color: #64748b;
@@ -119,60 +158,67 @@
         }
 
         .result-info strong {
-            color: #14213d;
+            color: #111827;
         }
 
-        .table-wrap { overflow-x: auto; }
+        .table-wrap {
+            overflow-x: auto;
+        }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 700px;
+            min-width: 760px;
         }
 
         th {
-            background: #f7f9fc;
+            background: #f8fafc;
             color: #64748b;
             text-align: left;
-            padding: 14px 12px;
+            padding: 15px 14px;
             font-size: 11px;
             text-transform: uppercase;
-            letter-spacing: .6px;
+            letter-spacing: 0.7px;
         }
 
         td {
-            padding: 15px 12px;
+            padding: 16px 14px;
             border-bottom: 1px solid #edf1f6;
-            font-size: 13px;
+            font-size: 14px;
         }
 
-        tr:last-child td { border-bottom: 0; }
+        tbody tr:hover td {
+            background: #fafbff;
+        }
 
         .student {
-            color: #14213d;
+            color: #111827;
             font-weight: 700;
         }
 
         .category {
             display: inline-block;
-            padding: 6px 10px;
+            padding: 7px 11px;
             border-radius: 20px;
-            background: #e8f6f4;
-            color: #087f70;
-            font-size: 11px;
+            background: #eef2ff;
+            color: #4338ca;
+            font-size: 12px;
             font-weight: 700;
         }
 
         .action {
-            color: #2563eb;
+            color: #4f46e5;
             text-decoration: none;
             font-weight: 700;
-            font-size: 12px;
+        }
+
+        .action:hover {
+            text-decoration: underline;
         }
 
         .empty {
             text-align: center;
-            padding: 45px 15px;
+            padding: 50px 15px;
             color: #64748b;
         }
 
@@ -182,14 +228,14 @@
         }
 
         .empty h2 {
-            color: #14213d;
-            margin: 0 0 8px;
-            font-size: 20px;
+            color: #111827;
+            margin: 0 0 10px;
+            font-size: 21px;
         }
 
         .empty p {
-            margin: 0 0 20px;
-            line-height: 1.6;
+            margin: 0 0 22px;
+            line-height: 1.7;
         }
 
         .bottom-actions {
@@ -197,6 +243,8 @@
             gap: 12px;
             flex-wrap: wrap;
             margin-top: 25px;
+            padding-top: 22px;
+            border-top: 1px solid #edf1f6;
         }
 
         footer {
@@ -204,14 +252,22 @@
             color: #94a3b8;
             font-size: 12px;
             margin-top: 30px;
+            padding-bottom: 20px;
         }
 
-        @media (max-width: 600px) {
-            .container { margin: 25px auto; }
+        @media (max-width: 700px) {
+            .container {
+                margin: 28px auto;
+                padding: 0 15px;
+            }
 
-            .page-heading h1 { font-size: 25px; }
+            .page-heading h1 {
+                font-size: 28px;
+            }
 
-            .card { padding: 17px; }
+            .card {
+                padding: 18px;
+            }
 
             .search-form {
                 flex-direction: column;
@@ -224,9 +280,14 @@
         }
 
         @media print {
-            body { background: white; }
+            body {
+                background: white;
+            }
 
-            .header, .search-form, .bottom-actions, footer {
+            .header,
+            .search-form,
+            .bottom-actions,
+            footer {
                 display: none;
             }
 
@@ -248,33 +309,49 @@
 
 <header class="header">
     <div class="brand">🏆 Achievement <span>Hub</span></div>
-    <a href="/">← Back to Dashboard</a>
+
+    <nav>
+        <a href="{{ url_for('index') }}">Dashboard</a>
+        <a href="{{ url_for('achievements_page') }}">Achievements</a>
+        <a href="{{ url_for('add') }}">＋ Add Achievement</a>
+        <a class="active" href="{{ url_for('search') }}">Search</a>
+    </nav>
 </header>
 
 <main class="container">
 
-    <div class="page-heading">
+    <section class="page-heading">
+        <div class="eyebrow">STUDENT SUCCESS PORTAL</div>
         <h1>Achievement Search</h1>
-        <p>Find student achievements by student name, achievement title, or category.</p>
-    </div>
+        <p>Find student accomplishments quickly and easily.</p>
+    </section>
 
     <section class="card">
 
-        <form action="/search" method="GET" class="search-form">
+        <form action="{{ url_for('search') }}" method="GET" class="search-form">
             <input
                 type="search"
                 name="keyword"
                 value="{{ keyword }}"
-                placeholder="Search achievements..."
+                placeholder="Search student, achievement, or category..."
                 aria-label="Search achievements"
                 required>
-            <button type="submit" class="button">Search Records</button>
+
+            <button type="submit" class="button">
+                🔎 Search Records
+            </button>
         </form>
 
         {% if keyword %}
             <div class="result-info">
-                <span>Search results for: <strong>{{ keyword }}</strong></span>
-                <span><strong>{{ achievements|length }}</strong> record(s) found</span>
+                <span>
+                    Results for: <strong>{{ keyword }}</strong>
+                </span>
+
+                <span>
+                    <strong>{{ achievements|length }}</strong>
+                    record(s) found
+                </span>
             </div>
         {% endif %}
 
@@ -296,16 +373,27 @@
                 {% for achievement in achievements %}
                     <tr>
                         <td>{{ achievement.achievement_id }}</td>
-                        <td class="student">{{ achievement.student_name }}</td>
-                        <td>{{ achievement.achievement_name }}</td>
-                        <td>
-                            <span class="category">{{ achievement.category }}</span>
+
+                        <td class="student">
+                            {{ achievement.student_name }}
                         </td>
-                        <td>{{ achievement.achievement_year }}</td>
+
+                        <td>{{ achievement.achievement_name }}</td>
+
                         <td>
-                            <a class="action"
-                               href="/edit/{{ achievement.achievement_id }}">
-                                Edit
+                            <span class="category">
+                                {{ achievement.category }}
+                            </span>
+                        </td>
+
+                        <td>{{ achievement.achievement_year }}</td>
+
+                        <td>
+                            <a
+                                class="action"
+                                href="{{ url_for('edit', id=achievement.achievement_id) }}"
+                            >
+                                Edit →
                             </a>
                         </td>
                     </tr>
@@ -313,10 +401,12 @@
                 </tbody>
             </table>
         </div>
+
         {% else %}
         <div class="empty">
             <div class="empty-icon">🔎</div>
             <h2>No achievements found</h2>
+
             <p>
                 {% if keyword %}
                     Try another student name, achievement title, or category.
@@ -324,12 +414,22 @@
                     Enter a search term above to find achievement records.
                 {% endif %}
             </p>
-            <a href="/" class="button">Back to Dashboard</a>
+
+            <a href="{{ url_for('achievements_page') }}" class="button">
+                View All Achievements
+            </a>
         </div>
         {% endif %}
 
         <div class="bottom-actions">
-            <a href="/" class="button secondary">← Dashboard</a>
+            <a href="{{ url_for('index') }}" class="button secondary">
+                ← Dashboard
+            </a>
+
+            <a href="{{ url_for('achievements_page') }}" class="button secondary">
+                All Achievements
+            </a>
+
             <button type="button" class="button secondary" onclick="window.print()">
                 Print Results
             </button>
