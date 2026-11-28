@@ -251,7 +251,26 @@ def index():
         stats=stats,
     )
 
+# --------------------------------------------------
+# ACHIEVEMENTS PAGE
+# --------------------------------------------------
 
+@app.route("/achievements")
+def achievements_page():
+    achievements = fetch_all("""
+        SELECT achievement_id,
+               student_name,
+               achievement_name,
+               category,
+               achievement_year
+        FROM achievements
+        ORDER BY achievement_id DESC
+    """)
+
+    return render_template(
+        "achievements.html",
+        achievements=achievements,
+    )
 # --------------------------------------------------
 # ADD ACHIEVEMENT
 # --------------------------------------------------
