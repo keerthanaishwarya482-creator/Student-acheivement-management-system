@@ -1,0 +1,328 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Achievement | Achievement Hub</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1e293b;
+        }
+
+        .header {
+            background: #14213d;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .brand {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .brand span { color: #25c6ad; }
+
+        .header a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .heading { margin-bottom: 25px; }
+
+        .heading h1 {
+            margin: 0 0 8px;
+            color: #14213d;
+            font-size: 30px;
+        }
+
+        .heading p {
+            margin: 0;
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e5eaf2;
+            border-radius: 18px;
+            padding: 32px;
+            box-shadow: 0 8px 30px rgba(20, 33, 61, .05);
+        }
+
+        .card-heading {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 28px;
+        }
+
+        .icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 15px;
+            background: #e2f8f1;
+            display: grid;
+            place-items: center;
+            font-size: 25px;
+        }
+
+        .card-heading h2 {
+            margin: 0 0 5px;
+            color: #14213d;
+            font-size: 20px;
+        }
+
+        .card-heading p {
+            margin: 0;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .field.full { grid-column: 1 / -1; }
+
+        label {
+            display: block;
+            margin-bottom: 9px;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid #dbe2ed;
+            border-radius: 10px;
+            background: white;
+            color: #1e293b;
+            font: inherit;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+        }
+
+        .flash {
+            padding: 13px 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            background: #e6f7ee;
+            color: #166534;
+        }
+
+        .flash.error {
+            background: #fff1f2;
+            color: #b91c1c;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid #edf1f6;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 13px 20px;
+            border: 0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .button.primary {
+            background: #0f9d8a;
+            color: white;
+        }
+
+        .button.secondary {
+            background: #e8eef8;
+            color: #14213d;
+        }
+
+        .button:hover { filter: brightness(.96); }
+
+        .note {
+            margin-top: 20px;
+            padding: 14px 16px;
+            background: #f0f7ff;
+            border-radius: 10px;
+            color: #475569;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        footer {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 600px) {
+            .container { margin: 25px auto; }
+            .card { padding: 22px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .field.full { grid-column: auto; }
+            .heading h1 { font-size: 25px; }
+
+            .actions {
+                flex-direction: column-reverse;
+            }
+
+            .button {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="brand">🏆 Achievement <span>Hub</span></div>
+    <a href="/">← Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+    <div class="heading">
+        <h1>Add Achievement</h1>
+        <p>Recognize student success and keep achievement records organized.</p>
+    </div>
+
+    <section class="card">
+
+        <div class="card-heading">
+            <div class="icon">🏅</div>
+            <div>
+                <h2>Achievement Information</h2>
+                <p>Enter the details of the student's achievement.</p>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {% if category == 'error' %}error{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="/add" method="POST">
+            <div class="form-grid">
+
+                <div class="field full">
+                    <label for="student_name">Student Name</label>
+                    <input
+                        id="student_name"
+                        name="student_name"
+                        type="text"
+                        value="{{ form.get('student_name', '') }}"
+                        placeholder="Enter full student name"
+                        maxlength="120"
+                        required>
+                </div>
+
+                <div class="field full">
+                    <label for="achievement_name">Achievement Name</label>
+                    <input
+                        id="achievement_name"
+                        name="achievement_name"
+                        type="text"
+                        value="{{ form.get('achievement_name', '') }}"
+                        placeholder="Enter achievement title"
+                        maxlength="200"
+                        required>
+                </div>
+
+                <div class="field">
+                    <label for="category">Category</label>
+                    <select id="category" name="category" required>
+                        <option value="">Choose category</option>
+
+                        {% for option in [
+                            'Academic', 'Sports', 'Cultural',
+                            'Technical', 'Workshop', 'Seminar', 'Other'
+                        ] %}
+                            <option value="{{ option }}"
+                                {% if form.get('category', '') == option %}selected{% endif %}>
+                                {{ option }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="achievement_year">Achievement Year</label>
+                    <input
+                        id="achievement_year"
+                        name="achievement_year"
+                        type="number"
+                        min="1900"
+                        max="2200"
+                        value="{{ form.get('achievement_year', '') }}"
+                        placeholder="Example: 2026"
+                        required>
+                </div>
+
+            </div>
+
+            <div class="actions">
+                <a href="/" class="button secondary">Cancel</a>
+                <button type="submit" class="button primary">
+                    Save Achievement
+                </button>
+            </div>
+        </form>
+
+        <div class="note">
+            <strong>Reminder:</strong> Please check the student name,
+            achievement title, category, and year before saving.
+        </div>
+
+    </section>
+
+    <footer>
+        © 2026 Achievement Hub · Student Achievement Management System
+    </footer>
+
+</main>
+
+</body>
+</html>
