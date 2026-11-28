@@ -760,8 +760,8 @@
 
         <nav>
             <a class="nav-link active" href="/">▦ Dashboard</a>
-            <a class="nav-link" href="#records">🏅 Achievements</a>
-            <a class="nav-link" href="#add-achievement">＋ Add Achievement</a>
+            <a class="nav-link" href="{{ url_for('achievements_page') }}">🏅 Achievements</a>
+            <a class="nav-link" href="{{ url_for('add') }}">＋ Add Achievement</a>
             <a class="nav-link" href="#insights">📊 Insights</a>
         </nav>
 
@@ -943,7 +943,7 @@
                         </div>
                     </a>
 
-                    <a class="quick-action" href="#records">
+                    <a class="quick-action" href="{{ url_for('search') }}">
                         <div class="quick-icon">🔎</div>
                         <div>
                             <strong>Find Records</strong>
