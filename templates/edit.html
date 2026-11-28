@@ -1,135 +1,347 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Edit Achievement</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Achievement | Achievement Hub</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            background: #f3e8ff;
-            padding: 30px;
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1e293b;
+        }
+
+        .header {
+            background: #14213d;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .brand {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .brand span {
+            color: #25c6ad;
+        }
+
+        .header a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
         }
 
         .container {
-            width: 450px;
-            margin: auto;
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 0 10px #bbb;
+            max-width: 900px;
+            margin: 45px auto;
+            padding: 0 20px;
         }
 
-        h2 {
-            text-align: center;
-            color: #6a1b9a;
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading h1 {
+            color: #14213d;
+            font-size: 30px;
+            margin: 0 0 10px;
+        }
+
+        .heading p {
+            color: #64748b;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e5eaf2;
+            border-radius: 18px;
+            padding: 35px;
+            box-shadow: 0 8px 30px rgba(20, 33, 61, .05);
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 15px;
+            background: #e2f8f1;
+            display: grid;
+            place-items: center;
+            font-size: 25px;
+        }
+
+        .card-title h2 {
+            margin: 0 0 5px;
+            color: #14213d;
+            font-size: 20px;
+        }
+
+        .card-title p {
+            margin: 0;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
         }
 
         label {
             display: block;
-            margin-top: 12px;
-            font-weight: bold;
+            margin-bottom: 9px;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 700;
         }
 
         input, select {
             width: 100%;
-            padding: 10px;
-            margin-top: 5px;
-            box-sizing: border-box;
+            padding: 14px 15px;
+            border: 1px solid #dbe2ed;
+            border-radius: 10px;
+            background: #fff;
+            color: #1e293b;
+            font: inherit;
+            outline: none;
         }
 
-        button {
-            width: 100%;
-            padding: 12px;
-            margin-top: 20px;
-            background: #6a1b9a;
-            color: white;
-            border: none;
-            border-radius: 6px;
+        input:focus, select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid #edf1f6;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 13px 20px;
+            border: 0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
             cursor: pointer;
         }
 
-        button:hover {
-            background: #4a148c;
+        .button.primary {
+            background: #0f9d8a;
+            color: white;
         }
 
-        a {
-            display: block;
+        .button.secondary {
+            background: #e8eef8;
+            color: #14213d;
+        }
+
+        .button:hover {
+            filter: brightness(.96);
+        }
+
+        .note {
+            margin-top: 20px;
+            padding: 14px 16px;
+            background: #f0f7ff;
+            border-radius: 10px;
+            color: #475569;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        footer {
             text-align: center;
-            margin-top: 15px;
-            color: #6a1b9a;
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 25px auto;
+            }
+
+            .card {
+                padding: 22px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .field.full {
+                grid-column: auto;
+            }
+
+            .heading h1 {
+                font-size: 25px;
+            }
+
+            .actions {
+                flex-direction: column-reverse;
+            }
+
+            .button {
+                text-align: center;
+                width: 100%;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<div class="container">
+<header class="header">
+    <div class="brand">🏆 Achievement <span>Hub</span></div>
+    <a href="/">← Back to Dashboard</a>
+</header>
 
-    <h2>Edit Achievement</h2>
+<main class="container">
 
-    <form action="/edit/{{ achievement.achievement_id }}" method="POST">
+    <div class="heading">
+        <h1>Edit Achievement</h1>
+        <p>Update the achievement details and keep student records accurate.</p>
+    </div>
 
-        <label>Student Name</label>
-        <input
-            type="text"
-            name="student_name"
-            value="{{ achievement.student_name }}"
-            required
-        >
+    <section class="card">
 
-        <label>Achievement Name</label>
-        <input
-            type="text"
-            name="achievement_name"
-            value="{{ achievement.achievement_name }}"
-            required
-        >
+        <div class="card-title">
+            <div class="icon">✏️</div>
+            <div>
+                <h2>Achievement Details</h2>
+                <p>Make changes to the selected achievement.</p>
+            </div>
+        </div>
 
-        <label>Category</label>
-        <select name="category" required>
-            <option value="">Select Category</option>
+        <form method="POST" action="">
+            <div class="form-grid">
 
-            <option value="Academic"
-                {% if achievement.category == "Academic" %}selected{% endif %}>
-                Academic
-            </option>
+                <div class="field full">
+                    <label for="student_name">Student Name</label>
+                    <input
+                        id="student_name"
+                        name="student_name"
+                        type="text"
+                        value="{{ achievement.student_name }}"
+                        maxlength="120"
+                        required>
+                </div>
 
-            <option value="Sports"
-                {% if achievement.category == "Sports" %}selected{% endif %}>
-                Sports
-            </option>
+                <div class="field full">
+                    <label for="achievement_name">Achievement Name</label>
+                    <input
+                        id="achievement_name"
+                        name="achievement_name"
+                        type="text"
+                        value="{{ achievement.achievement_name }}"
+                        maxlength="200"
+                        required>
+                </div>
 
-            <option value="Technical"
-                {% if achievement.category == "Technical" %}selected{% endif %}>
-                Technical
-            </option>
+                <div class="field">
+                    <label for="category">Category</label>
+                    <select id="category" name="category" required>
+                        <option value="Academic"
+                            {% if achievement.category == 'Academic' %}selected{% endif %}>
+                            Academic
+                        </option>
 
-            <option value="Cultural"
-                {% if achievement.category == "Cultural" %}selected{% endif %}>
-                Cultural
-            </option>
+                        <option value="Sports"
+                            {% if achievement.category == 'Sports' %}selected{% endif %}>
+                            Sports
+                        </option>
 
-            <option value="Workshop"
-                {% if achievement.category == "Workshop" %}selected{% endif %}>
-                Workshop
-            </option>
-        </select>
+                        <option value="Cultural"
+                            {% if achievement.category == 'Cultural' %}selected{% endif %}>
+                            Cultural
+                        </option>
 
-        <label>Achievement Year</label>
-        <input
-            type="number"
-            name="achievement_year"
-            value="{{ achievement.year }}"
-            required
-        >
+                        <option value="Technical"
+                            {% if achievement.category == 'Technical' %}selected{% endif %}>
+                            Technical
+                        </option>
 
-        <button type="submit">Update Achievement</button>
+                        <option value="Workshop"
+                            {% if achievement.category == 'Workshop' %}selected{% endif %}>
+                            Workshop
+                        </option>
 
-    </form>
+                        <option value="Seminar"
+                            {% if achievement.category == 'Seminar' %}selected{% endif %}>
+                            Seminar
+                        </option>
 
-    <a href="/">Back to Home</a>
+                        <option value="Other"
+                            {% if achievement.category == 'Other' %}selected{% endif %}>
+                            Other
+                        </option>
+                    </select>
+                </div>
 
-</div>
+                <div class="field">
+                    <label for="achievement_year">Achievement Year</label>
+                    <input
+                        id="achievement_year"
+                        name="achievement_year"
+                        type="number"
+                        min="1900"
+                        max="2200"
+                        value="{{ achievement.achievement_year }}"
+                        required>
+                </div>
+
+            </div>
+
+            <div class="actions">
+                <a href="/" class="button secondary">Cancel</a>
+                <button type="submit" class="button primary">
+                    Save Changes
+                </button>
+            </div>
+        </form>
+
+        <div class="note">
+            <strong>Note:</strong> Saving changes updates this achievement record.
+            Your other student records remain unchanged.
+        </div>
+
+    </section>
+
+    <footer>
+        © 2026 Achievement Hub · Student Achievement Management System
+    </footer>
+
+</main>
 
 </body>
 </html>
