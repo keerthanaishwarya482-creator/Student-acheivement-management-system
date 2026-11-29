@@ -618,7 +618,8 @@ def edit(id):
             student_name,
             achievement_name,
             category,
-            achievement_year
+            achievement_year,
+            user_id
         FROM achievements
         WHERE achievement_id = %s
         """,
