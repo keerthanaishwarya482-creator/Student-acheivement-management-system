@@ -473,6 +473,10 @@ def index():
 @app.route("/add", methods=["GET", "POST"])
 def add():
 
+    students = fetch_all(
+        "SELECT user_id, full_name, email FROM users WHERE role='student' ORDER BY full_name"
+    )
+
     if request.method == "POST":
 
         student_name = request.form.get(
@@ -686,7 +690,8 @@ def edit(id):
 
             return render_template(
                 "edit.html",
-                achievement=achievement
+                achievement=achievement,
+                students=students
             ), 400
 
         selected_user_text = request.form.get("user_id", "").strip()
@@ -737,9 +742,6 @@ def edit(id):
             url_for("index")
         )
 
-    students = fetch_all(
-        "SELECT user_id, full_name, email FROM users WHERE role='student' ORDER BY full_name"
-    )
     return render_template(
         "edit.html",
         achievement=achievement,
