@@ -4,6 +4,9 @@ import urllib.request
 import urllib.error
 import os
 import logging
+import smtplib
+
+from email.message import EmailMessage
 from datetime import datetime, timezone
 
 from flask import (
@@ -30,94 +33,171 @@ app.logger.setLevel(logging.INFO)
 
 
 # =========================================
-# TELEGRAM OWNER NOTIFICATION
+# TELEGRAM + EMAIL OWNER NOTIFICATIONS
 # =========================================
 
 def send_owner_notification(subject, details):
     """
-    Send owner notifications to Telegram.
-    Telegram credentials must be stored in Render environment variables.
+    Send notifications to Telegram and Brevo email.
+
+    Telegram and email are attempted separately.
+    If one fails, the other can still work.
     """
+
+    message_text = (
+        "🔔 Student Achievement Website\n\n"
+        f"📌 {subject}\n\n"
+        f"{details}"
+    )
+
+    telegram_success = False
+    email_success = False
+
+    # -------------------------------------
+    # TELEGRAM NOTIFICATION
+    # -------------------------------------
 
     bot_token = os.environ.get("TELEGRAM_BOT_TOKEN")
     chat_id = os.environ.get("TELEGRAM_CHAT_ID")
 
     if not bot_token or not chat_id:
         app.logger.warning(
-            "Telegram notification skipped: "
-            "TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is missing."
-        )
-        return False
-
-    message_text = (
-        f"🔔 Student Achievement Website\n\n"
-        f"📌 {subject}\n\n"
-        f"{details}"
-    )
-
-    api_url = (
-        f"https://api.telegram.org/bot{bot_token}/sendMessage"
-    )
-
-    payload = {
-        "chat_id": chat_id,
-        "text": message_text
-    }
-
-    try:
-        request_data = json.dumps(payload).encode("utf-8")
-
-        telegram_request = urllib.request.Request(
-            api_url,
-            data=request_data,
-            headers={
-                "Content-Type": "application/json"
-            },
-            method="POST"
+            "Telegram skipped: missing bot token or chat ID."
         )
 
-        with urllib.request.urlopen(
-            telegram_request,
-            timeout=15
-        ) as response:
+    else:
+        api_url = (
+            f"https://api.telegram.org/bot{bot_token}/sendMessage"
+        )
 
-            result = json.loads(
-                response.read().decode("utf-8")
+        payload = {
+            "chat_id": chat_id,
+            "text": message_text
+        }
+
+        try:
+            request_data = json.dumps(payload).encode("utf-8")
+
+            telegram_request = urllib.request.Request(
+                api_url,
+                data=request_data,
+                headers={
+                    "Content-Type": "application/json"
+                },
+                method="POST"
             )
 
-        if result.get("ok"):
+            with urllib.request.urlopen(
+                telegram_request,
+                timeout=15
+            ) as response:
+
+                result = json.loads(
+                    response.read().decode("utf-8")
+                )
+
+            if result.get("ok"):
+                telegram_success = True
+
+                app.logger.info(
+                    "Telegram notification sent: %s",
+                    subject
+                )
+
+            else:
+                app.logger.error(
+                    "Telegram rejected notification: %s",
+                    result.get("description", "Unknown error")
+                )
+
+        except urllib.error.HTTPError as error:
+            error_details = error.read().decode(
+                "utf-8",
+                errors="replace"
+            )
+
+            app.logger.error(
+                "Telegram HTTP error %s: %s",
+                error.code,
+                error_details
+            )
+
+        except Exception:
+            app.logger.exception(
+                "Could not send Telegram notification"
+            )
+
+    # -------------------------------------
+    # BREVO EMAIL NOTIFICATION
+    # -------------------------------------
+
+    smtp_host = os.environ.get(
+        "SMTP_HOST",
+        "smtp-relay.brevo.com"
+    )
+
+    smtp_port = int(
+        os.environ.get("SMTP_PORT", "587")
+    )
+
+    smtp_login = os.environ.get("SMTP_EMAIL")
+    smtp_password = os.environ.get("SMTP_APP_PASSWORD")
+    sender_email = os.environ.get("SMTP_SENDER_EMAIL")
+
+    if not smtp_login or not smtp_password or not sender_email:
+        app.logger.warning(
+            "Email skipped: missing SMTP_EMAIL, "
+            "SMTP_APP_PASSWORD, or SMTP_SENDER_EMAIL."
+        )
+
+    else:
+        try:
+            email_message = EmailMessage()
+
+            email_message["Subject"] = (
+                f"Student Achievement Website - {subject}"
+            )
+
+            email_message["From"] = sender_email
+            email_message["To"] = NOTIFICATION_EMAIL
+
+            email_message.set_content(
+                "Student Achievement Website Notification\n\n"
+                f"{subject}\n\n"
+                f"{details}\n\n"
+                "This is an automatic website notification."
+            )
+
+            with smtplib.SMTP(
+                smtp_host,
+                smtp_port,
+                timeout=25
+            ) as server:
+
+                server.ehlo()
+                server.starttls()
+                server.ehlo()
+
+                server.login(
+                    smtp_login,
+                    smtp_password
+                )
+
+                server.send_message(email_message)
+
+            email_success = True
+
             app.logger.info(
-                "Telegram notification sent: %s",
+                "Email notification sent: %s",
                 subject
             )
-            return True
 
-        app.logger.error(
-            "Telegram rejected the notification: %s",
-            result.get("description", "Unknown error")
-        )
-        return False
+        except Exception:
+            app.logger.exception(
+                "Could not send email notification"
+            )
 
-    except urllib.error.HTTPError as error:
-        # Print Telegram's actual error response in Render Logs.
-        error_details = error.read().decode(
-            "utf-8",
-            errors="replace"
-        )
-
-        app.logger.error(
-            "Telegram HTTP error %s: %s",
-            error.code,
-            error_details
-        )
-
-        return False
-
-    except Exception:
-        app.logger.exception(
-            "Could not send Telegram notification"
-        )
-        return False
+    return telegram_success or email_success
 
 
 # =========================================
@@ -127,8 +207,8 @@ def send_owner_notification(subject, details):
 @app.before_request
 def notify_first_visit_in_session():
 
-    # One visit alert per browser session.
-    # Static files do not trigger alerts.
+    # One visit notification per browser session.
+    # Static files and health checks are excluded.
 
     if (
         request.method == "GET"
@@ -150,7 +230,7 @@ def notify_first_visit_in_session():
         )
 
         details = (
-            f"A visitor opened your website.\n\n"
+            "A visitor opened your website.\n\n"
             f"Time: {now}\n"
             f"Page: {request.path}\n"
             f"Visitor IP: {request.remote_addr or 'Unavailable'}\n"
@@ -186,8 +266,8 @@ def notify_successful_form_action(response):
         )
 
         details = (
-            f"A visitor submitted information "
-            f"on your website.\n\n"
+            "A visitor submitted information "
+            "on your website.\n\n"
             f"Time: {now}\n"
             f"Action/page: {request.path}\n"
             f"Result: HTTP {response.status_code}\n"
