@@ -41,15 +41,29 @@ def install_auth(app, connect_database, fetch_all, send_owner_notification):
 
             if admin_email and admin_password:
                 cursor.execute(
-                    "SELECT user_id FROM users WHERE email = %s",
+                    "SELECT user_id, role FROM users WHERE email = %s",
                     (admin_email,)
                 )
                 existing = cursor.fetchone()
 
                 if existing:
+                    if existing[1] != "admin":
+                        raise RuntimeError(
+                            "ADMIN_EMAIL belongs to a student account. "
+                            "Use a separate admin email or securely migrate "
+                            "that account before enabling admin access."
+                        )
                     cursor.execute(
-                        "UPDATE users SET role='admin' WHERE email=%s",
-                        (admin_email,)
+                        """
+                        UPDATE users
+                        SET full_name=%s, password_hash=%s
+                        WHERE email=%s AND role='admin'
+                        """,
+                        (
+                            admin_name,
+                            generate_password_hash(admin_password),
+                            admin_email
+                        )
                     )
                 else:
                     cursor.execute(
