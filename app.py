@@ -26,7 +26,18 @@ from auth import install_auth
 
 app = Flask(__name__)
 
-app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)
+# Use a persistent secret from the hosting environment so sessions remain
+# valid across worker restarts. Do not generate a new secret on each start.
+secret_key = os.environ.get("SECRET_KEY")
+if not secret_key:
+    raise RuntimeError("Missing required SECRET_KEY environment variable.")
+
+app.config.update(
+    SECRET_KEY=secret_key,
+    SESSION_COOKIE_SECURE=True,       # Render serves the site over HTTPS
+    SESSION_COOKIE_HTTPONLY=True,     # JavaScript cannot read the session cookie
+    SESSION_COOKIE_SAMESITE="Lax",   # Reduce cross-site request risks
+)
 
 NOTIFICATION_EMAIL = "keerthanaishwarya482@gmail.com"
 
