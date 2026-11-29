@@ -165,13 +165,14 @@ def install_auth(app, connect_database, fetch_all, send_owner_notification):
                     """,
                     (full_name, email, generate_password_hash(password))
                 )
+                new_user_id = cursor.lastrowid
                 connection.commit()
             finally:
                 cursor.close()
                 connection.close()
 
             session.clear()
-            session["user_id"] = cursor.lastrowid
+            session["user_id"] = new_user_id
             session["user_name"] = full_name
             session["user_email"] = email
             session["user_role"] = "student"
