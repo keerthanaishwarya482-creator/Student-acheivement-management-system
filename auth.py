@@ -270,16 +270,13 @@ def install_auth(app, connect_database, fetch_all, send_owner_notification):
     @auth_bp.route("/student/dashboard")
     def student_dashboard():
         user_name = session.get("user_name", "")
-        achievements = fetch_all(
-            """
-            SELECT achievement_id, student_name, achievement_name,
-                   category, achievement_year
-            FROM achievements
-            WHERE LOWER(TRIM(student_name)) = LOWER(TRIM(%s))
-            ORDER BY achievement_id DESC
-            """,
-            (user_name,)
-        )
+
+        # Do not match achievement records by name alone. Names are not
+        # unique, so that could expose another student's private records.
+        # Achievements will be shown only after records are linked to the
+        # authenticated user_id in the database.
+        achievements = []
+
         return render_template(
             "student_dashboard.html",
             user_name=user_name,
