@@ -84,7 +84,7 @@
             <a href="{{ url_for('auth.student_dashboard') }}">My Dashboard</a>
             {% endif %}
             {% if session.get('user_role') %}
-            <a href="{{ url_for('auth.logout') }}">Logout</a>
+            <form method="post" action="{{ url_for('auth.logout') }}" class="nav-logout"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><button type="submit" class="nav-link">Logout</button></form>
             {% else %}
             <a href="{{ url_for('auth.student_login') }}">Student Login</a>
             <a href="{{ url_for('auth.student_register') }}">Register</a>
