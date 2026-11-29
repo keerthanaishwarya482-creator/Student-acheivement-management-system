@@ -1,5 +1,6 @@
 import os
 import re
+import secrets
 from functools import wraps
 from datetime import datetime, timezone
 
@@ -100,21 +101,46 @@ def install_auth(app, connect_database, fetch_all, send_owner_notification):
         if hook.__name__ != "notify_first_visit_in_session"
     ]
 
+    @app.context_processor
+    def provide_csrf_token():
+        def csrf_token():
+            token = session.get("_csrf_token")
+            if not token:
+                token = secrets.token_urlsafe(32)
+                session["_csrf_token"] = token
+            return token
+        return {"csrf_token": csrf_token}
+
     @app.before_request
     def initialize_auth_and_protect_routes():
+        # CSRF check for every state-changing form submission.
+        if request.method == "POST":
+            expected_token = session.get("_csrf_token", "")
+            submitted_token = request.form.get("_csrf_token", "")
+            if (
+                not expected_token
+                or not submitted_token
+                or not secrets.compare_digest(expected_token, submitted_token)
+            ):
+                abort(400, description="Invalid or missing CSRF token.")
+
         initialize_auth_database()
 
         endpoint = request.endpoint or ""
         role = session.get("user_role")
 
-        admin_endpoints = {"add", "edit", "delete", "auth.admin_dashboard"}
-        student_endpoints = {"auth.student_dashboard"}
-
+        admin_endpoints = {"edit", "delete", "auth.admin_dashboard"}
         if endpoint in admin_endpoints and role != "admin":
-            flash("Please sign in with the administrator account.", "error")
+            flash("Only the administrator can edit or delete achievements.", "error")
+            if role == "student":
+                return redirect(url_for("auth.student_dashboard"))
             return redirect(url_for("auth.admin_login"))
 
-        if endpoint in student_endpoints and role != "student":
+        if endpoint == "add" and role not in {"admin", "student"}:
+            flash("Please sign in to add an achievement.", "error")
+            return redirect(url_for("auth.student_login"))
+
+        if endpoint == "auth.student_dashboard" and role != "student":
             flash("Please sign in with your student account.", "error")
             return redirect(url_for("auth.student_login"))
 
