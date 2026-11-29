@@ -81,6 +81,7 @@
             <a href="{{ url_for('add') }}">Add Record</a>
             <a href="{{ url_for('auth.admin_dashboard') }}">Admin</a>
             {% elif session.get('user_role') == 'student' %}
+            <a href="{{ url_for('add') }}">Add Achievement</a>
             <a href="{{ url_for('auth.student_dashboard') }}">My Dashboard</a>
             {% endif %}
             {% if session.get('user_role') %}
