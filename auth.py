@@ -369,7 +369,7 @@ def install_auth(app, connect_database, fetch_all, send_owner_notification):
             total_achievements=(achievements[0]["total"] if achievements else 0)
         )
 
-    @auth_bp.route("/logout")
+    @auth_bp.route("/logout", methods=["POST"])
     def logout():
         old_email = session.get("user_email", "")
         old_role = session.get("user_role", "")
