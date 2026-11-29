@@ -122,6 +122,19 @@
 
         </div>
 
+        <div class="field full-width">
+            <label for="user_id">Link this achievement to a student account</label>
+            <select id="user_id" name="user_id">
+                <option value="">Not linked to a student account</option>
+                {% for student in students %}
+                <option value="{{ student.user_id }}" {% if achievement.user_id == student.user_id %}selected{% endif %}>
+                    {{ student.full_name }} ({{ student.email }})
+                </option>
+                {% endfor %}
+            </select>
+            <small>Only the selected student will see this record in their dashboard.</small>
+        </div>
+
         <div class="form-actions">
 
             <a class="btn secondary" href="{{ url_for('index') }}">
