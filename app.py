@@ -688,6 +688,24 @@ def edit(id):
                 achievement=achievement
             ), 400
 
+        selected_user_text = request.form.get("user_id", "").strip()
+        selected_user_id = None
+        if selected_user_text:
+            try:
+                selected_user_id = int(selected_user_text)
+            except ValueError:
+                flash("Choose a valid student account.", "error")
+                return redirect(url_for("edit", id=id))
+
+            linked_students = fetch_all(
+                "SELECT user_id, full_name FROM users WHERE user_id=%s AND role='student'",
+                (selected_user_id,)
+            )
+            if not linked_students:
+                flash("That student account was not found.", "error")
+                return redirect(url_for("edit", id=id))
+            student_name = linked_students[0]["full_name"]
+
         run_change(
             """
             UPDATE achievements
@@ -695,7 +713,8 @@ def edit(id):
                 student_name=%s,
                 achievement_name=%s,
                 category=%s,
-                achievement_year=%s
+                achievement_year=%s,
+                user_id=%s
             WHERE achievement_id=%s
             """,
             (
@@ -703,6 +722,7 @@ def edit(id):
                 achievement_name,
                 category,
                 year,
+                selected_user_id,
                 id
             )
         )
@@ -716,9 +736,13 @@ def edit(id):
             url_for("index")
         )
 
+    students = fetch_all(
+        "SELECT user_id, full_name, email FROM users WHERE role='student' ORDER BY full_name"
+    )
     return render_template(
         "edit.html",
-        achievement=achievement
+        achievement=achievement,
+        students=students
     )
 
 
