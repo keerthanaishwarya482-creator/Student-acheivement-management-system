@@ -473,6 +473,10 @@ def index():
 @app.route("/add", methods=["GET", "POST"])
 def add():
 
+    students = fetch_all(
+        "SELECT user_id, full_name, email FROM users WHERE role='student' ORDER BY full_name"
+    )
+
     if request.method == "POST":
 
         student_name = request.form.get(
@@ -484,6 +488,22 @@ def add():
         user_id = session.get("user_id") if role == "student" else None
         if role == "student":
             student_name = session.get("user_name", "").strip()
+        elif role == "admin":
+            selected_user_text = request.form.get("user_id", "").strip()
+            if selected_user_text:
+                try:
+                    user_id = int(selected_user_text)
+                except ValueError:
+                    flash("Choose a valid student account.", "error")
+                    return render_template("add.html", form=request.form, students=students), 400
+                linked_students = fetch_all(
+                    "SELECT user_id, full_name FROM users WHERE user_id=%s AND role='student'",
+                    (user_id,)
+                )
+                if not linked_students:
+                    flash("That student account was not found.", "error")
+                    return render_template("add.html", form=request.form, students=students), 400
+                student_name = linked_students[0]["full_name"]
 
         achievement_name = request.form.get(
             "achievement_name", ""
@@ -519,7 +539,8 @@ def add():
 
             return render_template(
                 "add.html",
-                form=request.form
+                form=request.form,
+                students=students
             ), 400
 
         run_change(
@@ -554,7 +575,8 @@ def add():
 
     return render_template(
         "add.html",
-        form={}
+        form={},
+        students=students
     )
 
 
