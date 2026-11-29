@@ -32,7 +32,8 @@ if not secret_key:
 
 app.config.update(
     SECRET_KEY=secret_key,
-    SESSION_COOKIE_SECURE=True,
+    # Secure cookies on Render HTTPS; allow localhost HTTP during development.
+    SESSION_COOKIE_SECURE=bool(os.environ.get("RENDER_EXTERNAL_URL")),
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
 )
