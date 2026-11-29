@@ -1,0 +1,156 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Search Achievements{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <div class="eyebrow">Achievement Directory</div>
+
+        <h1>Search Achievements</h1>
+
+        <p>
+            Discover student achievements, awards, and milestones
+            from your achievement register.
+        </p>
+    </div>
+
+    <a class="btn secondary" href="{{ url_for('index') }}">
+        ← Back to Overview
+    </a>
+</section>
+
+<section class="panel">
+
+    <div class="panel-head">
+        <div>
+            <h2>Find Records</h2>
+
+            <p>
+                {% if keyword %}
+                    Search results for “{{ keyword }}”
+                {% else %}
+                    Search by student, achievement, or category.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <form class="searchbar" method="get">
+
+        <input
+            type="search"
+            name="keyword"
+            value="{{ keyword }}"
+            placeholder="Enter student name or achievement..."
+            aria-label="Search achievements"
+        >
+
+        <button class="btn" type="submit">
+            Search →
+        </button>
+
+    </form>
+
+    {% if achievements %}
+
+        <div class="results-info">
+            <span class="eyebrow">Matching Records</span>
+
+            <p>
+                Found {{ achievements|length }}
+                achievement{% if achievements|length != 1 %}s{% endif %}.
+            </p>
+        </div>
+
+        <div class="table-wrap">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Achievement</th>
+                        <th>Category</th>
+                        <th>Year</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in achievements %}
+
+                    <tr>
+                        <td class="student-cell">
+                            {{ item.student_name }}
+                        </td>
+
+                        <td>
+                            {{ item.achievement_name }}
+                        </td>
+
+                        <td>
+                            <span class="pill">
+                                {{ item.category }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ item.achievement_year }}
+                        </td>
+
+                        <td>
+                            <a
+                                class="btn secondary small"
+                                href="{{ url_for('edit', id=item.achievement_id) }}"
+                            >
+                                Edit
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+    {% elif keyword %}
+
+        <div class="empty">
+            <div class="empty-icon">⌕</div>
+
+            <h3>No matching achievements</h3>
+
+            <p>
+                We couldn't find any records for
+                “{{ keyword }}”.
+            </p>
+
+            <p>
+                Try a different student name, achievement title,
+                or category.
+            </p>
+        </div>
+
+    {% else %}
+
+        <div class="empty">
+            <div class="empty-icon">⌕</div>
+
+            <h3>Your achievement register</h3>
+
+            <p>
+                Enter a keyword above to discover student
+                achievements and milestones.
+            </p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

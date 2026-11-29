@@ -1,0 +1,139 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Add Achievement{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <div class="eyebrow">Achievement Register</div>
+
+        <h1>Add an Achievement</h1>
+
+        <p>
+            Celebrate student success by recording achievements,
+            milestones, and accomplishments.
+        </p>
+    </div>
+
+    <a class="btn secondary" href="{{ url_for('index') }}">
+        ← Back to Overview
+    </a>
+</section>
+
+<section class="panel form-card">
+
+    <div class="form-intro">
+        <h2>Achievement Details</h2>
+        <p>Fill in the details below to register a new achievement.</p>
+    </div>
+
+    <form method="post">
+
+        <div class="form-grid">
+
+            <div class="field">
+                <label for="student_name">
+                    Student Name <span>*</span>
+                </label>
+
+                <input
+                    id="student_name"
+                    name="student_name"
+                    type="text"
+                    value="{{ form.get('student_name', '') }}"
+                    placeholder="Enter student's full name"
+                    autocomplete="name"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label for="achievement_year">
+                    Achievement Year <span>*</span>
+                </label>
+
+                <input
+                    id="achievement_year"
+                    name="achievement_year"
+                    type="number"
+                    min="1900"
+                    max="2200"
+                    value="{{ form.get('achievement_year', '') }}"
+                    placeholder="2026"
+                    required
+                >
+            </div>
+
+            <div class="field full-width">
+                <label for="achievement_name">
+                    Achievement Title <span>*</span>
+                </label>
+
+                <input
+                    id="achievement_name"
+                    name="achievement_name"
+                    type="text"
+                    value="{{ form.get('achievement_name', '') }}"
+                    placeholder="e.g. First place in a coding competition"
+                    required
+                >
+
+                <small>
+                    Enter the name of the award, competition, or milestone.
+                </small>
+            </div>
+
+            <div class="field full-width">
+                <label for="category">
+                    Achievement Category <span>*</span>
+                </label>
+
+                <select id="category" name="category" required>
+
+                    <option value="">Choose a category</option>
+
+                    {% for c in [
+                        'Academic',
+                        'Sports',
+                        'Cultural',
+                        'Technical',
+                        'Workshop',
+                        'Seminar',
+                        'Other'
+                    ] %}
+
+                    <option
+                        value="{{ c }}"
+                        {% if form.get('category', '') == c %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ c }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+
+            <a class="btn secondary" href="{{ url_for('index') }}">
+                Cancel
+            </a>
+
+            <button class="btn" type="submit">
+                Save Achievement →
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}

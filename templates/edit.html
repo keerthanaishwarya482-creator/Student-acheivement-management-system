@@ -1,0 +1,141 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Edit Achievement{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <div class="eyebrow">Achievement Register</div>
+
+        <h1>Update Achievement</h1>
+
+        <p>
+            Edit the achievement details and keep student
+            records accurate and up to date.
+        </p>
+    </div>
+
+    <a class="btn secondary" href="{{ url_for('index') }}">
+        ← Back to Overview
+    </a>
+</section>
+
+<section class="panel form-card">
+
+    <div class="form-intro">
+        <h2>Edit Achievement Details</h2>
+
+        <p>
+            Make the necessary changes to this student achievement.
+        </p>
+    </div>
+
+    <form method="post">
+
+        <div class="form-grid">
+
+            <div class="field">
+                <label for="student_name">
+                    Student Name <span>*</span>
+                </label>
+
+                <input
+                    id="student_name"
+                    name="student_name"
+                    type="text"
+                    value="{{ achievement.student_name }}"
+                    placeholder="Enter student's full name"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label for="achievement_year">
+                    Achievement Year <span>*</span>
+                </label>
+
+                <input
+                    id="achievement_year"
+                    name="achievement_year"
+                    type="number"
+                    min="1900"
+                    max="2200"
+                    value="{{ achievement.achievement_year }}"
+                    placeholder="2026"
+                    required
+                >
+            </div>
+
+            <div class="field full-width">
+                <label for="achievement_name">
+                    Achievement Title <span>*</span>
+                </label>
+
+                <input
+                    id="achievement_name"
+                    name="achievement_name"
+                    type="text"
+                    value="{{ achievement.achievement_name }}"
+                    placeholder="Enter achievement title"
+                    required
+                >
+
+                <small>
+                    Update the award, competition, or milestone name.
+                </small>
+            </div>
+
+            <div class="field full-width">
+                <label for="category">
+                    Achievement Category <span>*</span>
+                </label>
+
+                <select id="category" name="category" required>
+
+                    <option value="">Choose a category</option>
+
+                    {% for c in [
+                        'Academic',
+                        'Sports',
+                        'Cultural',
+                        'Technical',
+                        'Workshop',
+                        'Seminar',
+                        'Other'
+                    ] %}
+
+                    <option
+                        value="{{ c }}"
+                        {% if achievement.category == c %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ c }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+
+            <a class="btn secondary" href="{{ url_for('index') }}">
+                Cancel
+            </a>
+
+            <button class="btn" type="submit">
+                Save Changes →
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}

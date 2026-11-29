@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta name="theme-color" content="#10172a">
+
+    <meta
+        name="description"
+        content="AchievementHub - Student Achievement Management System. Record, manage, and celebrate student achievements."
+    >
+
+    <title>
+        {% block title %}AchievementHub{% endblock %}
+        | Student Achievement Management System
+    </title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body>
+
+    <header class="topbar">
+
+        <a
+            class="brand"
+            href="{{ url_for('index') }}"
+            aria-label="AchievementHub home"
+        >
+
+            <span class="brand-mark">A</span>
+
+            <span>
+                Achievement<span class="brand-light">Hub</span>
+
+                <small>STUDENT SUCCESS PLATFORM</small>
+            </span>
+
+        </a>
+
+        <nav class="nav" aria-label="Main navigation">
+
+            <a
+                href="{{ url_for('index') }}"
+                class="{% if request.endpoint == 'index' %}active{% endif %}"
+            >
+                Overview
+            </a>
+
+            <a
+                href="{{ url_for('search') }}"
+                class="{% if request.endpoint == 'search' %}active{% endif %}"
+            >
+                Find Achievements
+            </a>
+
+            <a
+                href="{{ url_for('add') }}"
+                class="{% if request.endpoint == 'add' %}active{% endif %}"
+            >
+                Add Record
+            </a>
+
+        </nav>
+
+        <a class="btn" href="{{ url_for('add') }}">
+            ＋ Add Achievement
+        </a>
+
+    </header>
+
+    <main class="page-wrap">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% if messages %}
+
+                <div class="flash-stack" role="status">
+
+                    {% for category, message in messages %}
+
+                        <div class="flash {{ category }}">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+    <footer class="footer">
+
+        <span>AchievementHub</span>
+
+        <span>
+            Recognizing progress. Celebrating potential.
+        </span>
+
+        <span>
+            Student Achievement Management System
+        </span>
+
+    </footer>
+
+</body>
+
+</html>

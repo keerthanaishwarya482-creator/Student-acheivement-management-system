@@ -1,0 +1,186 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <div class="eyebrow">Student Success Dashboard</div>
+
+        <h1>Every achievement tells a story.</h1>
+
+        <p>
+            Celebrate student success. Record milestones.
+            Inspire the next achievement.
+        </p>
+    </div>
+
+    <a class="btn" href="{{ url_for('add') }}">
+        ＋ Add Achievement
+    </a>
+</section>
+
+<section class="stats">
+
+    <article class="stat">
+        <div class="stat-icon">🏆</div>
+
+        <div>
+            <div class="stat-label">Achievements Recorded</div>
+            <div class="stat-number">{{ stats.total }}</div>
+        </div>
+    </article>
+
+    <article class="stat">
+        <div class="stat-icon">👥</div>
+
+        <div>
+            <div class="stat-label">Students Recognized</div>
+            <div class="stat-number">{{ stats.students }}</div>
+        </div>
+    </article>
+
+    <article class="stat">
+        <div class="stat-icon">✦</div>
+
+        <div>
+            <div class="stat-label">Categories Represented</div>
+            <div class="stat-number">{{ stats.categories }}</div>
+        </div>
+    </article>
+
+</section>
+
+<section class="panel">
+
+    <div class="panel-head">
+        <div>
+            <div class="eyebrow">Student Records</div>
+
+            <h2>Achievement Register</h2>
+
+            <p>
+                Browse, search, and manage all student milestones.
+            </p>
+        </div>
+    </div>
+
+    <form
+        class="searchbar"
+        action="{{ url_for('search') }}"
+        method="get"
+    >
+
+        <input
+            type="search"
+            name="keyword"
+            placeholder="Search student, award or category..."
+            aria-label="Search achievements"
+        >
+
+        <button class="btn" type="submit">
+            Search →
+        </button>
+
+    </form>
+
+    {% if achievements %}
+
+        <div class="table-wrap">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Achievement</th>
+                        <th>Category</th>
+                        <th>Year</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in achievements %}
+
+                    <tr>
+                        <td class="student-cell">
+                            {{ item.student_name }}
+                        </td>
+
+                        <td>
+                            {{ item.achievement_name }}
+                        </td>
+
+                        <td>
+                            <span class="pill">
+                                {{ item.category }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ item.achievement_year }}
+                        </td>
+
+                        <td>
+                            <div class="actions">
+
+                                <a
+                                    class="btn secondary small"
+                                    href="{{ url_for('edit', id=item.achievement_id) }}"
+                                >
+                                    Edit
+                                </a>
+
+                                <form
+                                    method="post"
+                                    action="{{ url_for('delete', id=item.achievement_id) }}"
+                                    onsubmit="return confirm('Are you sure you want to delete this achievement?')"
+                                >
+
+                                    <button
+                                        class="btn danger small"
+                                        type="submit"
+                                    >
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="empty">
+
+            <div class="empty-symbol">✦</div>
+
+            <h3>Your Achievement Register Is Ready</h3>
+
+            <p>
+                Start recognizing student success by adding
+                your first achievement.
+            </p>
+
+            <a class="btn" href="{{ url_for('add') }}">
+                ＋ Add First Achievement
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
