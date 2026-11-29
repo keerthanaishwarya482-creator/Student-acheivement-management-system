@@ -26,17 +26,15 @@ from auth import install_auth
 
 app = Flask(__name__)
 
-# Use a persistent secret from the hosting environment so sessions remain
-# valid across worker restarts. Do not generate a new secret on each start.
 secret_key = os.environ.get("SECRET_KEY")
 if not secret_key:
     raise RuntimeError("Missing required SECRET_KEY environment variable.")
 
 app.config.update(
     SECRET_KEY=secret_key,
-    SESSION_COOKIE_SECURE=True,       # Render serves the site over HTTPS
-    SESSION_COOKIE_HTTPONLY=True,     # JavaScript cannot read the session cookie
-    SESSION_COOKIE_SAMESITE="Lax",   # Reduce cross-site request risks
+    SESSION_COOKIE_SECURE=True,
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
 )
 
 NOTIFICATION_EMAIL = "keerthanaishwarya482@gmail.com"
@@ -143,70 +141,85 @@ def send_owner_notification(subject, details):
     # BREVO EMAIL NOTIFICATION
     # -------------------------------------
 
-    smtp_host = os.environ.get(
-        "SMTP_HOST",
-        "smtp-relay.brevo.com"
-    )
-
-    smtp_port = int(
-        os.environ.get("SMTP_PORT", "587")
-    )
-
-    smtp_login = os.environ.get("SMTP_EMAIL")
-    smtp_password = os.environ.get("SMTP_APP_PASSWORD")
+    brevo_api_key = os.environ.get("BREVO_API_KEY")
     sender_email = os.environ.get("SMTP_SENDER_EMAIL")
 
-    if not smtp_login or not smtp_password or not sender_email:
+    if not brevo_api_key:
         app.logger.warning(
-            "Email skipped: missing SMTP_EMAIL, "
-            "SMTP_APP_PASSWORD, or SMTP_SENDER_EMAIL."
+            "Email skipped: BREVO_API_KEY is missing."
+        )
+
+    elif not sender_email:
+        app.logger.warning(
+            "Email skipped: SMTP_SENDER_EMAIL is missing."
         )
 
     else:
         try:
-            email_message = EmailMessage()
-
-            email_message["Subject"] = (
-                f"Student Achievement Website - {subject}"
-            )
-
-            email_message["From"] = sender_email
-            email_message["To"] = NOTIFICATION_EMAIL
-
-            email_message.set_content(
-                "Student Achievement Website Notification\n\n"
-                f"{subject}\n\n"
-                f"{details}\n\n"
-                "This is an automatic website notification."
-            )
-
-            with smtplib.SMTP(
-                smtp_host,
-                smtp_port,
-                timeout=25
-            ) as server:
-
-                server.ehlo()
-                server.starttls()
-                server.ehlo()
-
-                server.login(
-                    smtp_login,
-                    smtp_password
+            email_data = {
+                "sender": {
+                    "name": "Student Achievement Website",
+                    "email": sender_email
+                },
+                "to": [
+                    {
+                        "email": NOTIFICATION_EMAIL
+                    }
+                ],
+                "subject": (
+                    f"Student Achievement Website - {subject}"
+                ),
+                "textContent": (
+                    "Student Achievement Website Notification\n\n"
+                    f"{subject}\n\n"
+                    f"{details}\n\n"
+                    "This is an automatic website notification."
                 )
+            }
 
-                server.send_message(email_message)
+            email_request = urllib.request.Request(
+                "https://api.brevo.com/v3/smtp/email",
+                data=json.dumps(email_data).encode("utf-8"),
+                headers={
+                    "accept": "application/json",
+                    "api-key": brevo_api_key,
+                    "content-type": "application/json"
+                },
+                method="POST"
+            )
 
-            email_success = True
+            with urllib.request.urlopen(
+                email_request,
+                timeout=20
+            ) as response:
+                response_body = response.read().decode("utf-8")
 
-            app.logger.info(
-                "Email notification sent: %s",
-                subject
+                if response.status in (200, 201, 202):
+                    email_success = True
+                    app.logger.info(
+                        "Brevo email accepted successfully."
+                    )
+                else:
+                    app.logger.error(
+                        "Brevo email failed. Status: %s",
+                        response.status
+                    )
+
+        except urllib.error.HTTPError as error:
+            error_details = error.read().decode(
+                "utf-8",
+                errors="replace"
+            )
+
+            app.logger.error(
+                "Brevo API error. Status: %s. Details: %s",
+                error.code,
+                error_details
             )
 
         except Exception:
             app.logger.exception(
-                "Could not send email notification"
+                "Could not send email through Brevo API."
             )
 
     return telegram_success or email_success
