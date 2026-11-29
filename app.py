@@ -21,6 +21,7 @@ from flask import (
 
 import mysql.connector
 from mysql.connector import Error
+from auth import install_auth
 
 
 app = Flask(__name__)
@@ -395,6 +396,9 @@ def database_error(error):
             "environment variables and database availability."
         )
     ), 503
+
+
+install_auth(app, connect_database, fetch_all, send_owner_notification)
 
 
 # =========================================
