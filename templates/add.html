@@ -117,6 +117,21 @@
 
         </div>
 
+        {% if session.get('user_role') == 'admin' %}
+        <div class="field full-width">
+            <label for="user_id">Link to a student account (optional)</label>
+            <select id="user_id" name="user_id">
+                <option value="">Leave unlinked</option>
+                {% for student in students %}
+                <option value="{{ student.user_id }}" {% if form.get('user_id', '')|string == student.user_id|string %}selected{% endif %}>
+                    {{ student.full_name }} ({{ student.email }})
+                </option>
+                {% endfor %}
+            </select>
+            <small>If selected, the achievement is shown in that student's dashboard.</small>
+        </div>
+        {% endif %}
+
         <div class="form-actions">
 
             <a class="btn secondary" href="{{ url_for('index') }}">
