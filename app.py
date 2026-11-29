@@ -479,6 +479,12 @@ def add():
             "student_name", ""
         ).strip()
 
+        # Students can submit only under their own account identity.
+        role = session.get("user_role")
+        user_id = session.get("user_id") if role == "student" else None
+        if role == "student":
+            student_name = session.get("user_name", "").strip()
+
         achievement_name = request.form.get(
             "achievement_name", ""
         ).strip()
@@ -523,15 +529,17 @@ def add():
                 student_name,
                 achievement_name,
                 category,
-                achievement_year
+                achievement_year,
+                user_id
             )
-            VALUES (%s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s)
             """,
             (
                 student_name,
                 achievement_name,
                 category,
-                year
+                year,
+                user_id
             )
         )
 
