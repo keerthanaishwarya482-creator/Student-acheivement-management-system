@@ -29,7 +29,7 @@
         <p>Fill in the details below to register a new achievement.</p>
     </div>
 
-    <form method="post">
+    <form method="post"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
 
         <div class="form-grid">
 
