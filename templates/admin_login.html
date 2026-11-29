@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}Admin Login{% endblock %}{% block content %}
+<section class="page-heading"><div><div class="eyebrow">Secure Administration</div><h1>Admin Login</h1><p>Administrator access only.</p></div></section>
+<section class="panel form-card"><form method="post"><div class="form-grid">
+<div class="field full-width"><label>Admin email</label><input type="email" name="email" autocomplete="username" required></div>
+<div class="field full-width"><label>Admin password</label><input type="password" name="password" autocomplete="current-password" required></div>
+</div><div class="form-actions"><button class="btn" type="submit">Admin sign in</button></div></form></section>{% endblock %}
