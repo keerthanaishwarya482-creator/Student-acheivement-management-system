@@ -36,6 +36,28 @@ def install_auth(app, connect_database, fetch_all, send_owner_notification):
                 )
             """)
 
+            # Safe, additive migration: old achievement rows remain unassigned.
+            cursor.execute("""
+                SELECT COUNT(*) FROM information_schema.COLUMNS
+                WHERE TABLE_SCHEMA = DATABASE()
+                  AND TABLE_NAME = 'achievements'
+                  AND COLUMN_NAME = 'user_id'
+            """)
+            if cursor.fetchone()[0] == 0:
+                cursor.execute(
+                    "ALTER TABLE achievements ADD COLUMN user_id INT NULL"
+                )
+            cursor.execute("""
+                SELECT COUNT(*) FROM information_schema.STATISTICS
+                WHERE TABLE_SCHEMA = DATABASE()
+                  AND TABLE_NAME = 'achievements'
+                  AND INDEX_NAME = 'idx_achievements_user_id'
+            """)
+            if cursor.fetchone()[0] == 0:
+                cursor.execute(
+                    "CREATE INDEX idx_achievements_user_id ON achievements(user_id)"
+                )
+
             admin_email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
             admin_password = os.environ.get("ADMIN_PASSWORD", "")
             admin_name = os.environ.get("ADMIN_NAME", "AchievementHub Admin").strip()
@@ -311,11 +333,17 @@ def install_auth(app, connect_database, fetch_all, send_owner_notification):
     def student_dashboard():
         user_name = session.get("user_name", "")
 
-        # Do not match achievement records by name alone. Names are not
-        # unique, so that could expose another student's private records.
-        # Achievements will be shown only after records are linked to the
-        # authenticated user_id in the database.
-        achievements = []
+        # Show only records submitted by this authenticated student.
+        achievements = fetch_all(
+            """
+            SELECT achievement_id, student_name, achievement_name,
+                   category, achievement_year
+            FROM achievements
+            WHERE user_id = %s
+            ORDER BY achievement_id DESC
+            """,
+            (session.get("user_id"),)
+        )
 
         return render_template(
             "student_dashboard.html",
