@@ -1,3 +1,6 @@
+import json
+import urllib.request
+import urllib.error
 import os
 import logging
 import smtplib
@@ -14,29 +17,74 @@ app.logger.setLevel(logging.INFO)
 
 
 def send_owner_notification(subject, details):
-    """Send an owner alert using SMTP credentials stored only in Render env vars."""
-    smtp_host = os.environ.get("SMTP_HOST", "smtp.gmail.com")
-    smtp_port = int(os.environ.get("SMTP_PORT", "587"))
-    sender = os.environ.get("SMTP_EMAIL")
-    app_password = os.environ.get("SMTP_APP_PASSWORD")
-    if not sender or not app_password:
-        app.logger.warning("Email notification skipped: SMTP_EMAIL or SMTP_APP_PASSWORD is not configured.")
+    """
+    Send owner notifications to Telegram.
+    Telegram credentials must be stored in environment variables.
+    """
+
+    bot_token = os.environ.get("TELEGRAM_BOT_TOKEN")
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID")
+
+    if not bot_token or not chat_id:
+        app.logger.warning(
+            "Telegram notification skipped: "
+            "TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is missing."
+        )
         return False
 
-    message = EmailMessage()
-    message["Subject"] = f"Student Achievement Website: {subject}"
-    message["From"] = sender
-    message["To"] = NOTIFICATION_EMAIL
-    message.set_content(details)
+    message_text = (
+        f"🔔 Student Achievement Website\n\n"
+        f"📌 {subject}\n\n"
+        f"{details}"
+    )
+
+    api_url = (
+        f"https://api.telegram.org/bot{bot_token}/sendMessage"
+    )
+
+    payload = {
+        "chat_id": chat_id,
+        "text": message_text
+    }
+
     try:
-        with smtplib.SMTP(smtp_host, smtp_port, timeout=12) as server:
-            server.starttls()
-            server.login(sender, app_password)
-            server.send_message(message)
-        app.logger.info("Owner email notification sent: %s", subject)
-        return True
+        request_data = json.dumps(payload).encode("utf-8")
+
+        telegram_request = urllib.request.Request(
+            api_url,
+            data=request_data,
+            headers={
+                "Content-Type": "application/json"
+            },
+            method="POST"
+        )
+
+        with urllib.request.urlopen(
+            telegram_request,
+            timeout=15
+        ) as response:
+
+            result = json.loads(
+                response.read().decode("utf-8")
+            )
+
+        if result.get("ok"):
+            app.logger.info(
+                "Telegram notification sent: %s",
+                subject
+            )
+            return True
+
+        app.logger.error(
+            "Telegram rejected the notification: %s",
+            result.get("description", "Unknown error")
+        )
+        return False
+
     except Exception:
-        app.logger.exception("Could not send owner email notification")
+        app.logger.exception(
+            "Could not send Telegram notification"
+        )
         return False
 
 
