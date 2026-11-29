@@ -29,26 +29,23 @@
         <p>Fill in the details below to register a new achievement.</p>
     </div>
 
-    <form method="post">
+    <form method="post"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
 
         <div class="form-grid">
 
+            {% if session.get('user_role') == 'student' %}
             <div class="field">
-                <label for="student_name">
-                    Student Name <span>*</span>
-                </label>
-
-                <input
-                    id="student_name"
-                    name="student_name"
-                    type="text"
-                    value="{{ form.get('student_name', '') }}"
-                    placeholder="Enter student's full name"
-                    autocomplete="name"
-                    required
-                >
+                <label>Student Name</label>
+                <input type="text" value="{{ session.get('user_name', '') }}" readonly>
+                <input type="hidden" name="student_name" value="{{ session.get('user_name', '') }}">
+                <small>This achievement will be saved under your student account.</small>
             </div>
-
+            {% else %}
+            <div class="field">
+                <label for="student_name">Student Name <span>*</span></label>
+                <input id="student_name" name="student_name" type="text" value="{{ form.get('student_name', '') }}" placeholder="Enter student's full name" autocomplete="name" required>
+            </div>
+            {% endif %}
             <div class="field">
                 <label for="achievement_year">
                     Achievement Year <span>*</span>
@@ -119,6 +116,21 @@
             </div>
 
         </div>
+
+        {% if session.get('user_role') == 'admin' %}
+        <div class="field full-width">
+            <label for="user_id">Link to a student account (optional)</label>
+            <select id="user_id" name="user_id">
+                <option value="">Leave unlinked</option>
+                {% for student in students %}
+                <option value="{{ student.user_id }}" {% if form.get('user_id', '')|string == student.user_id|string %}selected{% endif %}>
+                    {{ student.full_name }} ({{ student.email }})
+                </option>
+                {% endfor %}
+            </select>
+            <small>If selected, the achievement is shown in that student's dashboard.</small>
+        </div>
+        {% endif %}
 
         <div class="form-actions">
 

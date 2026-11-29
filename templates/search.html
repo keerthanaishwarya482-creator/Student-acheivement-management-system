@@ -74,7 +74,7 @@
                         <th>Achievement</th>
                         <th>Category</th>
                         <th>Year</th>
-                        <th>Action</th>
+                        {% if session.get('user_role') == 'admin' %}<th>Action</th>{% endif %}
                     </tr>
                 </thead>
 
@@ -101,6 +101,7 @@
                             {{ item.achievement_year }}
                         </td>
 
+{% if session.get('user_role') == 'admin' %}
                         <td>
                             <a
                                 class="btn secondary small"
@@ -109,6 +110,7 @@
                                 Edit
                             </a>
                         </td>
+{% endif %}
                     </tr>
 
                     {% endfor %}

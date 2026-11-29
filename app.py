@@ -21,11 +21,22 @@ from flask import (
 
 import mysql.connector
 from mysql.connector import Error
+from auth import install_auth
 
 
 app = Flask(__name__)
 
-app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)
+secret_key = os.environ.get("SECRET_KEY")
+if not secret_key:
+    raise RuntimeError("Missing required SECRET_KEY environment variable.")
+
+app.config.update(
+    SECRET_KEY=secret_key,
+    # Secure cookies on Render HTTPS; allow localhost HTTP during development.
+    SESSION_COOKIE_SECURE=bool(os.environ.get("RENDER_EXTERNAL_URL")),
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+)
 
 NOTIFICATION_EMAIL = "keerthanaishwarya482@gmail.com"
 
@@ -297,6 +308,12 @@ def notify_successful_form_action(response):
             details
         )
 
+    # Browser security headers on every response.
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+
     return response
 
 
@@ -412,6 +429,9 @@ def database_error(error):
     ), 503
 
 
+install_auth(app, connect_database, fetch_all, send_owner_notification)
+
+
 # =========================================
 # HOME PAGE
 # =========================================
@@ -460,11 +480,37 @@ def index():
 @app.route("/add", methods=["GET", "POST"])
 def add():
 
+    students = fetch_all(
+        "SELECT user_id, full_name, email FROM users WHERE role='student' ORDER BY full_name"
+    )
+
     if request.method == "POST":
 
         student_name = request.form.get(
             "student_name", ""
         ).strip()
+
+        # Students can submit only under their own account identity.
+        role = session.get("user_role")
+        user_id = session.get("user_id") if role == "student" else None
+        if role == "student":
+            student_name = session.get("user_name", "").strip()
+        elif role == "admin":
+            selected_user_text = request.form.get("user_id", "").strip()
+            if selected_user_text:
+                try:
+                    user_id = int(selected_user_text)
+                except ValueError:
+                    flash("Choose a valid student account.", "error")
+                    return render_template("add.html", form=request.form, students=students), 400
+                linked_students = fetch_all(
+                    "SELECT user_id, full_name FROM users WHERE user_id=%s AND role='student'",
+                    (user_id,)
+                )
+                if not linked_students:
+                    flash("That student account was not found.", "error")
+                    return render_template("add.html", form=request.form, students=students), 400
+                student_name = linked_students[0]["full_name"]
 
         achievement_name = request.form.get(
             "achievement_name", ""
@@ -500,7 +546,8 @@ def add():
 
             return render_template(
                 "add.html",
-                form=request.form
+                form=request.form,
+                students=students
             ), 400
 
         run_change(
@@ -510,15 +557,17 @@ def add():
                 student_name,
                 achievement_name,
                 category,
-                achievement_year
+                achievement_year,
+                user_id
             )
-            VALUES (%s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s)
             """,
             (
                 student_name,
                 achievement_name,
                 category,
-                year
+                year,
+                user_id
             )
         )
 
@@ -533,7 +582,8 @@ def add():
 
     return render_template(
         "add.html",
-        form={}
+        form={},
+        students=students
     )
 
 
@@ -597,7 +647,8 @@ def edit(id):
             student_name,
             achievement_name,
             category,
-            achievement_year
+            achievement_year,
+            user_id
         FROM achievements
         WHERE achievement_id = %s
         """,
@@ -620,6 +671,10 @@ def edit(id):
         return redirect(
             url_for("index")
         ), 404
+
+    students = fetch_all(
+        "SELECT user_id, full_name, email FROM users WHERE role='student' ORDER BY full_name"
+    )
 
     if request.method == "POST":
 
@@ -664,8 +719,27 @@ def edit(id):
 
             return render_template(
                 "edit.html",
-                achievement=achievement
+                achievement=achievement,
+                students=students
             ), 400
+
+        selected_user_text = request.form.get("user_id", "").strip()
+        selected_user_id = None
+        if selected_user_text:
+            try:
+                selected_user_id = int(selected_user_text)
+            except ValueError:
+                flash("Choose a valid student account.", "error")
+                return redirect(url_for("edit", id=id))
+
+            linked_students = fetch_all(
+                "SELECT user_id, full_name FROM users WHERE user_id=%s AND role='student'",
+                (selected_user_id,)
+            )
+            if not linked_students:
+                flash("That student account was not found.", "error")
+                return redirect(url_for("edit", id=id))
+            student_name = linked_students[0]["full_name"]
 
         run_change(
             """
@@ -674,7 +748,8 @@ def edit(id):
                 student_name=%s,
                 achievement_name=%s,
                 category=%s,
-                achievement_year=%s
+                achievement_year=%s,
+                user_id=%s
             WHERE achievement_id=%s
             """,
             (
@@ -682,6 +757,7 @@ def edit(id):
                 achievement_name,
                 category,
                 year,
+                selected_user_id,
                 id
             )
         )
@@ -697,7 +773,8 @@ def edit(id):
 
     return render_template(
         "edit.html",
-        achievement=achievement
+        achievement=achievement,
+        students=students
     )
 
 
