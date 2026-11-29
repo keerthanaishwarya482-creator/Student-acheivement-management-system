@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}Student Login{% endblock %}{% block content %}
+<section class="page-heading"><div><div class="eyebrow">Student Portal</div><h1>Student Login</h1><p>Sign in to view your achievements.</p></div></section>
+<section class="panel form-card"><form method="post"><div class="form-grid">
+<div class="field full-width"><label>Email</label><input type="email" name="email" autocomplete="email" required></div>
+<div class="field full-width"><label>Password</label><input type="password" name="password" autocomplete="current-password" required></div>
+</div><div class="form-actions"><button class="btn" type="submit">Sign in</button><a class="btn secondary" href="{{ url_for('auth.student_register') }}">Create student account</a></div></form></section>{% endblock %}
