@@ -1,6 +1,6 @@
 {% extends 'base.html' %}{% block title %}Student Registration{% endblock %}{% block content %}
 <section class="page-heading"><div><div class="eyebrow">Student Portal</div><h1>Create Student Account</h1><p>Use your own email address and create a secure password.</p></div></section>
-<section class="panel form-card"><form method="post"><div class="form-grid">
+<section class="panel form-card"><form method="post"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><div class="form-grid">
 <div class="field full-width"><label>Full name</label><input type="text" name="full_name" autocomplete="name" required minlength="2"></div>
 <div class="field full-width"><label>Email</label><input type="email" name="email" autocomplete="email" required></div>
 <div class="field full-width"><label>Password (minimum 8 characters)</label><input type="password" name="password" autocomplete="new-password" minlength="8" required></div>
