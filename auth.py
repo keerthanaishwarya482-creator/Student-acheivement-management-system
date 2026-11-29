@@ -93,8 +93,8 @@ def install_auth(app, connect_database, fetch_all, send_owner_notification):
         endpoint = request.endpoint or ""
         role = session.get("user_role")
 
-        admin_endpoints = {"add", "edit", "delete", "admin_dashboard"}
-        student_endpoints = {"student_dashboard"}
+        admin_endpoints = {"add", "edit", "delete", "auth.admin_dashboard"}
+        student_endpoints = {"auth.student_dashboard"}
 
         if endpoint in admin_endpoints and role != "admin":
             flash("Please sign in with the administrator account.", "error")
@@ -262,7 +262,7 @@ def install_auth(app, connect_database, fetch_all, send_owner_notification):
                 + client_details()
             )
             flash("Administrator login successful.", "success")
-            return redirect(url_for("admin_dashboard"))
+            return redirect(url_for("auth.admin_dashboard"))
 
         return render_template("admin_login.html")
 
@@ -318,11 +318,3 @@ def install_auth(app, connect_database, fetch_all, send_owner_notification):
 
     app.register_blueprint(auth_bp)
 
-    # App-level dashboard endpoint is used by the admin guard.
-    # Keep its route name compatible with the existing index routes.
-    app.add_url_rule(
-        "/admin/dashboard",
-        endpoint="admin_dashboard",
-        view_func=auth_bp.view_functions["admin_dashboard"],
-        methods=["GET"]
-    )
